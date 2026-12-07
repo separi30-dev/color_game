@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4색 이웃 피하기 퍼즐</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="title-row">
+        <h1>4색 논리 퍼즐</h1>
+        <span class="badge">10회 챌린지</span>
+      </div>
+      <p class="subtitle">
+        네모난 칸에 <strong>빨·노·초·파</strong>를 칠해 주세요.
+        <strong>상하좌우 및 대각선</strong>으로 맞닿은 이웃 칸에는 같은 색을 칠할 수 없어요!
+      </p>
+    </header>
+
+    <section class="round-progress-card" aria-label="10회 진행 현황">
+      <div class="round-progress-header">
+        <span class="round-title">진행 라운드</span>
+        <strong id="round-display" class="round-badge">1 / 10 회</strong>
+      </div>
+      <div id="round-dots" class="round-dots" aria-hidden="true"></div>
+    </section>
+
+    <section class="controls-bar" aria-label="게임 설정 및 현황">
+      <div class="difficulty-group" role="group" aria-label="격자 크기 선택">
+        <button type="button" class="diff-btn active" data-size="4">4×4 쉬움</button>
+        <button type="button" class="diff-btn" data-size="5">5×5 보통</button>
+        <button type="button" class="diff-btn" data-size="6">6×6 어려움</button>
+      </div>
+
+      <div class="stats-group">
+        <div class="stat-pill" title="현재 판의 남은 빈 칸 수">
+          <span class="stat-label">남은 칸</span>
+          <strong id="remaining-count">0</strong>
+        </div>
+        <div class="stat-pill stat-mistakes" title="10회 누적 틀린 횟수">
+          <span class="stat-label">틀린 횟수</span>
+          <strong id="mistake-count">0</strong>
+        </div>
+        <div class="stat-pill" title="10회 누적 푼 시간">
+          <span class="stat-label">누적 시간</span>
+          <strong id="timer-display">00:00</strong>
+        </div>
+      </div>
+    </section>
+
+    <section id="status-banner" class="status-banner info" role="status" aria-live="polite">
+      <span id="status-icon" class="status-icon" aria-hidden="true">💡</span>
+      <span id="status-text">색을 고른 뒤 빈 칸을 누르거나, 칸을 먼저 누르고 색을 선택해 보세요.</span>
+    </section>
+
+    <section class="board-wrapper">
+      <div id="grid-board" class="grid-board" role="grid" aria-label="4색 퍼즐 격자"></div>
+
+      <div id="victory-overlay" class="victory-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+        <div class="victory-card">
+          <div id="victory-emoji" class="victory-emoji" aria-hidden="true">🎉</div>
+          <h2 id="victory-title">라운드 완료!</h2>
+          <p id="victory-summary" class="victory-summary"></p>
+
+          <div id="victory-metrics" class="victory-metrics">
+            <div class="metric-box">
+              <span class="metric-label">총 푼 시간</span>
+              <strong id="final-time">00:00.0</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">총 틀린 횟수</span>
+              <strong id="final-mistakes">0회</strong>
+            </div>
+          </div>
+
+          <form id="name-entry-form" class="name-entry-form hidden" novalidate>
+            <label for="player-name-input" class="name-label">순위에 남길 이름을 입력하세요</label>
+            <div class="name-input-row">
+              <input
+                type="text"
+                id="player-name-input"
+                class="name-input"
+                maxlength="16"
+                placeholder="예: 홍길동"
+                autocomplete="name"
+              />
+              <button type="submit" id="save-rank-btn" class="btn btn-primary">등록</button>
+            </div>
+            <p id="name-error" class="form-error hidden" role="alert"></p>
+          </form>
+
+          <div id="rank-result-box" class="rank-result-box hidden"></div>
+
+          <div class="victory-actions">
+            <button type="button" id="next-round-btn" class="btn btn-primary">다음 라운드 →</button>
+            <button type="button" id="view-ranking-btn" class="btn btn-ghost hidden">순위표 확인하기</button>
+            <button type="button" id="victory-new-btn" class="btn btn-secondary">새 10회 도전 시작</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="palette-section" aria-label="색상 선택 팔레트">
+      <div class="palette" role="group" aria-label="칠할 색상 선택">
+        <button type="button" class="color-btn color-1" data-color="1" aria-pressed="false">
+          <span class="swatch" aria-hidden="true"></span>
+          <span class="color-name">빨강</span>
+          <kbd>1</kbd>
+        </button>
+        <button type="button" class="color-btn color-2" data-color="2" aria-pressed="false">
+          <span class="swatch" aria-hidden="true"></span>
+          <span class="color-name">노랑</span>
+          <kbd>2</kbd>
+        </button>
+        <button type="button" class="color-btn color-3" data-color="3" aria-pressed="false">
+          <span class="swatch" aria-hidden="true"></span>
+          <span class="color-name">초록</span>
+          <kbd>3</kbd>
+        </button>
+        <button type="button" class="color-btn color-4" data-color="4" aria-pressed="false">
+          <span class="swatch" aria-hidden="true"></span>
+          <span class="color-name">파랑</span>
+          <kbd>4</kbd>
+        </button>
+        <button type="button" class="color-btn color-0" data-color="0" aria-pressed="false">
+          <span class="swatch eraser-swatch" aria-hidden="true">⌫</span>
+          <span class="color-name">지우기</span>
+          <kbd>0</kbd>
+        </button>
+      </div>
+    </section>
+
+    <section class="actions-bar" aria-label="게임 조작 버튼">
+      <button type="button" id="hint-btn" class="btn btn-ghost">
+        <span>🔍</span> 힌트 보기
+      </button>
+      <button type="button" id="restart-btn" class="btn btn-secondary">
+        <span>↺</span> 현재 판 비우기
+      </button>
+      <button type="button" id="new-game-btn" class="btn btn-primary">
+        <span>✨</span> 10회 새로 시작
+      </button>
+    </section>
+
+    <section class="leaderboard-section" aria-label="10회 완료 순위표">
+      <div class="leaderboard-header">
+        <div>
+          <h2>🏆 순위표</h2>
+          <p class="leaderboard-subtitle">10회 완료 · 푼 시간 빠른 순 (동률 시 틀린 횟수 적은 순)</p>
+        </div>
+        <button type="button" id="clear-rank-btn" class="btn-link">기록 비우기</button>
+      </div>
+
+      <div class="rank-tabs" role="tablist" aria-label="순위표 난이도 선택">
+        <button type="button" class="rank-tab-btn active" data-rank-size="4" role="tab" aria-selected="true">4×4 쉬움</button>
+        <button type="button" class="rank-tab-btn" data-rank-size="5" role="tab" aria-selected="false">5×5 보통</button>
+        <button type="button" class="rank-tab-btn" data-rank-size="6" role="tab" aria-selected="false">6×6 어려움</button>
+      </div>
+
+      <div id="ranking-table-wrap" class="ranking-table-wrap">
+        <table id="ranking-table" class="ranking-table">
+          <thead>
+            <tr>
+              <th>순위</th>
+              <th>이름</th>
+              <th>푼 시간</th>
+              <th>틀린 횟수</th>
+              <th>날짜</th>
+            </tr>
+          </thead>
+          <tbody id="ranking-tbody"></tbody>
+        </table>
+        <p id="ranking-empty" class="ranking-empty hidden">
+          아직 등록된 기록이 없어요. 10회를 완료하고 첫 번째 순위를 남겨 보세요!
+        </p>
+      </div>
+    </section>
+
+    <footer class="helper-note">
+      <p>
+        칸 위에 마우스를 올리면 <strong>이웃한 칸(주변 8칸)</strong>이 점선으로 표시됩니다.
+        고정된 초기 힌트 칸(<span class="mini-lock">●</span>)은 바꿀 수 없으며, 10회 모두 풀면 이름을 남기고 순위에 기록할 수 있습니다.
+      </p>
+    </footer>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
